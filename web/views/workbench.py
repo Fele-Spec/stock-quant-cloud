@@ -143,7 +143,7 @@ def render() -> None:
             st.markdown("#### 数据与口径状态")
             c1, c2 = st.columns(2)
             meta = sorted(config.META_DIR.glob("update_*.json"))
-            update_txt = "尚未执行增量更新"
+            update_txt = "云端不执行增量更新（数据包为发布时快照）" if config.IS_CLOUD else "尚未执行增量更新"
             if meta:
                 import json as _json
                 last = _json.loads(meta[-1].read_text(encoding="utf-8"))
