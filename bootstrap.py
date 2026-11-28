@@ -75,6 +75,18 @@ def ensure_data(progress=None, log=None) -> dict:
             info = json.loads(manifest_p.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             info = {}
+    # 兜底：数据包若未带 build_info.json，则用 manifest 生成一份，保证页面能显示数据版本
+    build_p = DATA / "meta" / "build_info.json"
+    if not build_p.exists() and info:
+        build_p.parent.mkdir(parents=True, exist_ok=True)
+        build_p.write_text(json.dumps({
+            "built_at": info.get("created_at", "").replace(" ", "T"),
+            "source": "云端数据包：沪深 300 + 中证 500 当前成分 + 北交所市值前 50",
+            "stocks": info.get("codes"),
+            "rows": info.get("rows"),
+            "start": info.get("start"),
+            "pack_version": info.get("pack_version"),
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
     MARKER.parent.mkdir(parents=True, exist_ok=True)
     MARKER.write_text(json.dumps({"url": PACK_URL, **info}, ensure_ascii=False, indent=2),
                       encoding="utf-8")
